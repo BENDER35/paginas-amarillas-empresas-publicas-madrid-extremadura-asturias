@@ -125,3 +125,17 @@ Code under the **MIT** licence (see [`LICENSE`](../LICENSE)). Data come from off
 - **Personal data:** Only public contact data are included (officeholders, switchboard/service phones and institutional websites). To request correction or deletion, open an *issue* in this repository. Processing follows Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018.
 - **Intellectual property:** Code is distributed under the licence in `LICENSE`. Third-party data belong to their respective holders and must be reused under each source's terms.
 - **Liability:** The author is not responsible for the use made of this information or for linked third-party content.
+
+<!-- email-linkedin-v1.1.0 -->
+## Search by email and LinkedIn (v1.1.0, 2026-12-13)
+
+Every database in this series supports searching by email address and by LinkedIn account. Common dependency-free tool:
+
+```bash
+python3 buscar_contactos.py --email text
+python3 buscar_contactos.py --linkedin company
+python3 buscar_contactos.py --con-email
+python3 buscar_contactos.py --con-linkedin
+```
+
+The `email_verificacion` column shows each email's status (`ok_mx`, `sintaxis_ok_sin_mx`, `sintaxis_invalida`, `sin_correo_publicado`) and the `linkedin` column holds the verified corporate page when one exists. Per-repository detail: `VERIFICACION_EMAIL_LINKEDIN_2026-12-13.md`.
