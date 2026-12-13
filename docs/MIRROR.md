@@ -54,7 +54,14 @@ No: empujar refs que ya están sincronizadas en destino no envía nada («Everyt
 
 ## Verificación realizada (2026-12-13)
 
-El mecanismo es el mismo que el implantado y verificado el 2026-12-13 en el proyecto hermano «por sectores» (el espejo programado sustituye al push mirror nativo de GitLab, que no se disparaba para ramas nuevas). En este repositorio se repite la misma batería de pruebas tras la primera publicación (creación de una rama solo en GitHub y otra solo en GitLab, borrado en ambos sentidos y comprobación de que `main` y `v1.0.0` coinciden en ambos lados) y el resultado se registra en esta sección antes de publicar la release.
+El mecanismo es el mismo que el implantado y verificado el 2026-12-13 en el proyecto hermano «por sectores» (el espejo programado sustituye al push mirror nativo de GitLab, que no se disparaba para ramas nuevas). En este repositorio se repitió la misma batería de pruebas tras la primera publicación, con resultado ✅ en todo:
+
+1. Primer push de `main` a GitHub → la CI y el workflow «Mirror to GitLab» terminaron en verde y `main` apareció idéntico en GitLab (con refspecs explícitas, sin `--mirror`).
+2. Rama `prueba-espejo-gh` creada solo en GitHub → apareció en GitLab en segundos (workflow de push). ✅
+3. Rama `prueba-espejo-gl` creada solo en GitLab → apareció en GitHub al ejecutarse el espejo programado (disparado manualmente para la prueba; en automático corre cada 10 minutos) y se creó la rama de estado `mirror-state` solo en GitHub. ✅
+4. Borrado de `prueba-espejo-gh` en GitHub → el espejo programado la borró también en GitLab. ✅
+5. Borrado de `prueba-espejo-gl` en GitLab → el espejo programado la borró también en GitHub. ✅
+6. Tras las pruebas, `main` es la única rama de trabajo en ambos repos (idéntico SHA) y `mirror-state` existe solo en GitHub, como está diseñado (nunca se espeja a GitLab).
 
 ## Rotación de tokens
 
