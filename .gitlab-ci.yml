@@ -1,0 +1,51 @@
+# CI de GitLab (allow_failure: el grupo puede agotar la cuota CI gratuita
+# de gitlab.com. El espejo GitLab -> GitHub principal es el programado de
+# GitHub Actions (.github/workflows/espejo-programado.yml), que no depende
+# de la cuota de GitLab. La CI principal corre en GitHub Actions.)
+# 1) Compila y prueba Java y .NET en cada push (si hay cuota).
+# 2) Respaldo del espejo GitLab -> GitHub: el job mirror-a-github empuja
+#    ramas y etiquetas a GitHub con un clon --mirror limpio y refspecs
+#    explícitas (sin --mirror, para no borrar ramas de GitHub), usando
+#    la variable enmascarada GH_MIRROR_TOKEN.
+#    El espejo GitHub -> GitLab lo hace GitHub Actions
+#    (.github/workflows/mirror-a-gitlab.yml). Detalles: docs/MIRROR.md
+
+stages:
+  - test
+  - mirror
+
+variables:
+  GIT_DEPTH: "0"
+
+java:
+  allow_failure: true
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  script:
+    - cd java && mvn -B package
+    - java -jar target/paginas-amarillas-empresas-publicas-madrid-extremadura-asturias-1.0.0-jar-with-dependencies.jar --self-test
+
+dotnet:
+  allow_failure: true
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  script:
+    - dotnet run --project dotnet/PaginasAmarillas.Cli -c Release -- --self-test
+    - dotnet build dotnet/PaginasAmarillas.Windows -c Release -v q --nologo
+
+mirror-a-github:
+  allow_failure: true
+  stage: mirror
+  image: alpine/git:latest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  script:
+    - |
+      if [ -z "$GH_MIRROR_TOKEN" ]; then
+        echo "Variable GH_MIRROR_TOKEN no definida: se omite el espejo a GitHub (ver docs/MIRROR.md)."
+        exit 0
+      fi
+    # Clon espejo limpio (trae heads+tags exactos; el checkout de CI crea
+    # refs remotas ocultas que los servidores rechazan al hacer --mirror)
+    - rm -rf /tmp/mirror.git && git clone --mirror "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/${CI_PROJECT_PATH}.git" /tmp/mirror.git
+    - cd /tmp/mirror.git && git push "https://x-access-token:${GH_MIRROR_TOKEN}@github.com/BENDER35/paginas-amarillas-empresas-publicas-madrid-extremadura-asturias.git" "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"

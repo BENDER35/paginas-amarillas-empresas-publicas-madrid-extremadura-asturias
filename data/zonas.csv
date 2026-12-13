@@ -1,0 +1,4 @@
+codigo_zona,zona,carpeta,fichero_csv,num_entidades
+mad,Comunidad de Madrid,data/mad/,data/mad/mad.csv,92
+ext,Extremadura,data/ext/,data/ext/ext.csv,45
+ast,Principado de Asturias,data/ast/,data/ast/ast.csv,53

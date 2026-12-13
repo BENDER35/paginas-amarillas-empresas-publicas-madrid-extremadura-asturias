@@ -1,0 +1,24 @@
+name: Espejo bidireccional programado
+
+# Sincroniza GitLab -> GitHub (y viceversa) cada 10 minutos con
+# scripts/espejo_bidireccional.py. Hace falta para la direccion
+# GitLab -> GitHub: el push mirror nativo de GitLab no se disparo para
+# ramas nuevas en este proyecto y la CI de GitLab puede quedarse sin
+# cuota (ver docs/MIRROR.md). Sin los secretos, termina correctamente.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  espejo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sincronizar GitHub <-> GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GH_TOKEN_SYNC: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/espejo_bidireccional.py

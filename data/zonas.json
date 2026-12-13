@@ -1,0 +1,23 @@
+[
+  {
+    "codigo_zona": "mad",
+    "zona": "Comunidad de Madrid",
+    "carpeta": "data/mad/",
+    "fichero_csv": "data/mad/mad.csv",
+    "num_entidades": 92
+  },
+  {
+    "codigo_zona": "ext",
+    "zona": "Extremadura",
+    "carpeta": "data/ext/",
+    "fichero_csv": "data/ext/ext.csv",
+    "num_entidades": 45
+  },
+  {
+    "codigo_zona": "ast",
+    "zona": "Principado de Asturias",
+    "carpeta": "data/ast/",
+    "fichero_csv": "data/ast/ast.csv",
+    "num_entidades": 53
+  }
+]
